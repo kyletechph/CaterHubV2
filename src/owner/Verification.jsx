@@ -16,7 +16,6 @@ export function VerificationCard({ c, reload }) {
   const [pw, setPw] = useState('');
   const [row, setRow] = useState(undefined); // undefined = still loading, null = nothing submitted yet
   const [file, setFile] = useState(null);
-  const [docUrl, setDocUrl] = useState('');
   const formRef = useRef(null);
   const [ocrText, setOcrText] = useState(null); // text read from the new photo
   const [reading, setReading] = useState(false);
@@ -67,10 +66,6 @@ export function VerificationCard({ c, reload }) {
     const { error } = await sb.auth.signInWithPassword({ email: user.email, password: pw });
     if (error) throw new Error('Wrong password. Please try again.');
     setPw('');
-    if (row?.document_path) {
-      const s = await sb.storage.from('verification').createSignedUrl(row.document_path, 300);
-      setDocUrl(s.data?.signedUrl || '');
-    }
     setOpen(true);
   });
 
@@ -118,10 +113,6 @@ export function VerificationCard({ c, reload }) {
     setOcrText(null);
     setCheck(null);
     const fresh = await load();
-    if (fresh?.document_path) {
-      const s = await sb.storage.from('verification').createSignedUrl(fresh.document_path, 300);
-      setDocUrl(s.data?.signedUrl || '');
-    }
     reload && reload();
     if (fresh?.check_status === 'Passed') msg('Verified. The badge now shows beside your business name.');
     else if (fresh?.check_status === 'Failed') msg('Saved, but not verified yet. See what to fix below the form.', 1);
@@ -168,7 +159,7 @@ export function VerificationCard({ c, reload }) {
         </form>
       ) : (
         <form ref={formRef} onSubmit={save} onChange={() => ocrText != null && setCheck(matchPermit(ocrText, vals()))}>
-          <div className="grid2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <div className="grid2">
             <div className="field">
               <label className="l">Registered business name *</label>
               <input name="legal_name" defaultValue={row?.legal_name || ''} required maxLength={120} />
@@ -193,7 +184,7 @@ export function VerificationCard({ c, reload }) {
               <label className="l">Permit expiry *</label>
               <input type="date" name="permit_expiry" defaultValue={row?.permit_expiry || ''} required />
             </div>
-            <div className="field" style={{ gridColumn: '1 / -1' }}>
+            <div className="field full">
               <label className="l">Photo of your permit or registration *</label>
               <PermitCamera onCapture={onCapture} busy={reading} />
               {reading && <p className="small mut" style={{ marginTop: 8 }}>Reading your document… {Math.round(progress * 100)}%</p>}
@@ -209,11 +200,6 @@ export function VerificationCard({ c, reload }) {
                 </div>
               )}
               <p className="tiny mut">Take the photo now with your camera. Uploading an old image is not allowed.</p>
-              {docUrl && !file && (
-                <a className="lnk small" href={docUrl} target="_blank" rel="noreferrer">
-                  View saved photo ↗
-                </a>
-              )}
             </div>
           </div>
           {failed && row.check_note && (
@@ -222,7 +208,7 @@ export function VerificationCard({ c, reload }) {
             </div>
           )}
           <p className="tiny mut">Use your real registration and permit numbers. Fake or copied documents can get your business removed.</p>
-          <div style={{ display: 'flex', gap: 12, marginTop: 10 }}>
+          <div className="vbtns">
             <button className="btn">Save and verify</button>
             <button type="button" className="btn out" onClick={() => setOpen(false)}>
               Lock

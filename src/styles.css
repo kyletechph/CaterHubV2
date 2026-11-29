@@ -665,3 +665,26 @@ img:is(.ph img, .pic img, .cc-clip img, .tile-fg, .rev-ph img) { cursor: zoom-in
 .lb-nav.next { right: 12px; }
 .lb-count { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 13px; background: rgba(0, 0, 0, 0.4); padding: 4px 12px; border-radius: 99px; }
 @media (max-width: 600px) { .lb { padding: 56px 12px; } .lb-nav { top: auto; bottom: 12px; transform: none; } }
+
+/* ---------- verification form + owner dashboard: mobile fixes ---------- */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.grid2 .full { grid-column: 1 / -1; }
+.vbtns { display: flex; gap: 12px; margin-top: 10px; }
+.grid2 input[type='date'] { text-align: left; }
+input[type='date'] { text-align: left; -webkit-appearance: none; appearance: none; min-height: 50px; }
+input[type='date']::-webkit-date-and-time-value { text-align: left; }
+@media (max-width: 640px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .vbtns { flex-direction: column; }
+  .vbtns .btn { width: 100%; justify-content: center; }
+  .row-between.dash-top { flex-direction: column; align-items: stretch !important; gap: 16px; }
+  .row-between.dash-top .btn { width: 100%; justify-content: center; }
+  .row-between.dash-top h1 { font-size: 30px; }
+  .stats3.own { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .stats3.own .stat { padding: 14px 12px; }
+  .stats3.own .stat span { font-size: 12px; }
+  .stats-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; padding: 16px; }
+  .card { padding: 20px 18px; }
+  .card h3.sec-h { flex-wrap: wrap; }
+  .mbody { padding: 20px 16px 96px; } /* extra room so the phone browser bar never covers content */
+}
