@@ -27,7 +27,7 @@ export function Overview() {
       .slice(0, 3);
   return (
     <>
-      <div className="row-between" style={{ alignItems: 'center' }}>
+      <div className="row-between dash-top" style={{ alignItems: 'center' }}>
         <div>
           <h1>
             {GREET()}, {c.business_name.replace(/\.$/, '')}.
