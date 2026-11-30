@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Arrow, Up } from '../shared/Icons';
 import { coverOf, fromLabel, gate, ok, peso, useLoad } from '../shared/lib';
 import { sb } from '../shared/supabase';
-import { BUDGETS } from './CatererList';
+import { joinBudget } from './CatererList';
 const STEPS = [
   ['01', 'Find your caterer', 'Filter by location, budget, event type, and guest count.'],
   ['02', 'Send a complete inquiry', 'Share your date, venue, package, and special requests.'],
@@ -35,6 +35,9 @@ export function Home() {
   const find = (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
+    f.budget = joinBudget(f.budget_min, f.budget_max);
+    delete f.budget_min;
+    delete f.budget_max;
     const q = new URLSearchParams(Object.entries(f).filter(([, v]) => String(v).trim()));
     nav('/caterers' + (q.toString() ? '?' + q : ''));
   };
@@ -85,13 +88,7 @@ export function Home() {
           </label>
           <label className="sf">
             <span>Budget per guest</span>
-            <select name="budget" defaultValue="">
-              {BUDGETS.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+            <input type="number" name="budget_max" min="0" step="any" placeholder="Type your budget, e.g. 300" aria-label="Budget per guest" />
           </label>
           <label className="sf">
             <span>Guests</span>
