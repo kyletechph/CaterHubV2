@@ -24,7 +24,23 @@ const media = (c, i) => {
   if (c.logo) return { src: c.logo, badge: c.logo, blur: true };
   return { src: COVERS[i % COVERS.length], badge: null, blur: false };
 };
-const budgetLabel = (v) => (BUDGETS.find((b) => b[0] === v) || [])[1] || v;
+// budget is stored in the URL as "min-max" (either side may be empty), e.g. "200-500", "-300", "500-"
+export const parseBudget = (v) => {
+  const [a = '', b = ''] = String(v || '').split('-');
+  return [a.trim(), b.trim()];
+};
+export const joinBudget = (min, max) => {
+  const a = String(min || '').trim(),
+    b = String(max || '').trim();
+  return a || b ? `${a}-${b}` : '';
+};
+const budgetLabel = (v) => {
+  const [a, b] = parseBudget(v);
+  if (a && b) return `${peso(a)} – ${peso(b)} / guest`;
+  if (b) return `Up to ${peso(b)} / guest`;
+  if (a) return `${peso(a)} and up / guest`;
+  return v;
+};
 // keep the choices a visitor made (date, guests) when they open a profile
 export const carry = (q) => {
   const p = new URLSearchParams();
@@ -102,7 +118,8 @@ export function List() {
     e.preventDefault();
     const f = new FormData(e.target);
     const n = {};
-    ['event', 'budget', 'guests', 'date'].forEach((k) => (n[k] = String(f.get(k) || '').trim()));
+    ['event', 'guests', 'date'].forEach((k) => (n[k] = String(f.get(k) || '').trim()));
+    n.budget = joinBudget(f.get('budget_min'), f.get('budget_max'));
     setLoc(String(f.get('area') || '').trim());
     if (q.name) n.name = q.name;
     if (q.sort) n.sort = q.sort;
@@ -161,13 +178,7 @@ export function List() {
           </div>
           <div className="field">
             <label className="l">Budget per guest</label>
-            <select name="budget" defaultValue={q.budget || ''}>
-              {BUDGETS.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+            <input type="number" name="budget_max" min="0" step="any" defaultValue={parseBudget(q.budget)[1]} placeholder="Type your budget, e.g. 300" aria-label="Budget per guest" />
           </div>
           <div className="field">
             <label className="l">Guest count</label>
