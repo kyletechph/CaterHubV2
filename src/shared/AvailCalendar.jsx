@@ -8,8 +8,14 @@ export const BLOCKED = ['Reserved', 'Unavailable'];
 export function useAvail(id) {
   return useLoad(async () => {
     const r = await sb.from('caterer_availability').select('day,status').eq('caterer_id', id);
-    if (r.error) return { map: {}, failed: true };
-    return { map: Object.fromEntries(r.data.map((x) => [x.day, x.status])), failed: false };
+    if (r.error) return { map: {}, notes: {}, failed: true };
+    // notes are optional: if the notes table is not set up yet the calendar still works
+    const nq = await sb.from('caterer_day_notes').select('day,note').eq('caterer_id', id);
+    return {
+      map: Object.fromEntries(r.data.map((x) => [x.day, x.status])),
+      notes: nq.error ? {} : Object.fromEntries(nq.data.map((x) => [x.day, x.note])),
+      failed: false,
+    };
   }, [id]);
 }
 
@@ -21,6 +27,7 @@ export function AvailCalendar({ avail, value, onPick, title = true }) {
     return d;
   });
   const av = avail?.map || {},
+    notes = avail?.notes || {},
     t = today(),
     y = m.getFullYear(),
     mo = m.getMonth(),
@@ -28,6 +35,11 @@ export function AvailCalendar({ avail, value, onPick, title = true }) {
     f = new Date(y, mo, 1).getDay(),
     k = (d) => `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const go = (d) => setM(new Date(y, mo + d, 1));
+  // the small calendar on the profile page hides text inside the date boxes, so notes are also listed below it
+  const prefix = `${y}-${String(mo + 1).padStart(2, '0')}-`;
+  const monthNotes = Object.keys(notes)
+    .filter((d) => d.startsWith(prefix))
+    .sort();
   return (
     <>
       <div className="cal-h">
@@ -65,11 +77,30 @@ export function AvailCalendar({ avail, value, onPick, title = true }) {
               onClick={() => onPick && !blocked && !past && onPick(key)}
             >
               {d}
+              {notes[key] && <i className="dot" aria-hidden="true" />}
               <small>{st || 'Available'}</small>
+              {notes[key] && (
+                <small className="note" title={notes[key]}>
+                  📝 {notes[key]}
+                </small>
+              )}
             </button>
           );
         })}
       </div>
+      {monthNotes.length > 0 && (
+        <div className="cal-notes">
+          <b>Notes from the caterer</b>
+          <ul>
+            {monthNotes.map((d) => (
+              <li key={d}>
+                <span>{new Date(d + 'T00:00').toLocaleDateString('en', { month: 'short', day: 'numeric' })}</span>
+                {notes[d]}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="legend">
         <span>
           <i />

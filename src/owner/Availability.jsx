@@ -49,7 +49,7 @@ export function Availability() {
         ? await sb.from('caterer_day_notes').upsert({ caterer_id: c.caterer_id, day: pick, note })
         : await sb.from('caterer_day_notes').delete().eq('caterer_id', c.caterer_id).eq('day', pick);
       if (nr.error) throw nr.error;
-    } else if (note) msg('Date saved. Private notes need the database update (supabase/setup/2_safe_update.sql).', 1);
+    } else if (note) msg('Date saved. Calendar notes need the database update (supabase/setup/2_safe_update.sql).', 1);
     msg('Date saved');
     setSt(null);
     s.reload();
@@ -88,6 +88,11 @@ export function Availability() {
                 <button key={d} type="button" className={`cd ${av[k] || ''} ${pick === k ? 'sel' : ''}`} onClick={() => choose(k)}>
                   {d}
                   <small>{av[k] || 'Available'}</small>
+                  {notes?.[k] && (
+                    <small className="note" title={notes[k]}>
+                      📝 {notes[k]}
+                    </small>
+                  )}
                   {di.length > 0 && (
                     <small className="inq">
                       {di.length} {di.length === 1 ? 'inquiry' : 'inquiries'}
@@ -130,9 +135,9 @@ export function Availability() {
             </select>
           </div>
           <div className="field">
-            <label className="l">Private calendar note</label>
-            <textarea name="note" rows="3" defaultValue={notes?.[pick] || ''} placeholder="Outside-system agreement confirmed. Do not share deposit details publicly." />
-            <div className="hint">Reserved dates must follow a direct agreement or outside-system deposit.</div>
+            <label className="l">Calendar note (customers can see this)</label>
+            <textarea name="note" rows="3" defaultValue={notes?.[pick] || ''} placeholder="e.g. Booked for a wedding, or Closed for the holidays." />
+            <div className="hint">This note shows on your public calendar. Do not write deposit or payment details here.</div>
           </div>
           <button className="btn block">Save date</button>
           <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '22px 0 16px' }} />

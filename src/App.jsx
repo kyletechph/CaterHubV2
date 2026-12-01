@@ -10,6 +10,7 @@ import { Profile } from './public/CatererProfile';
 import { Gallery } from './public/CatererGallery';
 import { Pkg } from './public/PackageDetail';
 import { Compare } from './public/Compare';
+import { PackageCompare } from './public/PackageCompare';
 import { Saved } from './public/Saved';
 import { Signup } from './auth/Signup';
 import { Login } from './auth/Login';
@@ -59,6 +60,7 @@ export default function App() {
         <Route path="/caterer/:id/gallery" element={<Gallery />} />
         <Route path="/package/:id" element={<Pkg />} />
         <Route path="/compare" element={<Compare />} />
+        <Route path="/compare/packages" element={<PackageCompare />} />
         <Route path="/saved" element={<Saved />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
