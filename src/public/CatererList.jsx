@@ -199,9 +199,13 @@ export function List() {
       <div className="dir-grid solo" style={{ marginTop: 6 }}>
         <div>
           <div className="results-head">
-            <b>
-              {rows.length} caterer{rows.length === 1 ? '' : 's'} match{rows.length === 1 ? 'es' : ''} your search
-            </b>
+            {chips.length > 0 ? (
+              <b>
+                {rows.length} caterer{rows.length === 1 ? '' : 's'} match{rows.length === 1 ? 'es' : ''} your search
+              </b>
+            ) : (
+              <span />
+            )}
             <label className="small mut">
               Sort:{' '}
               <select value={sort} onChange={(e) => set({ sort: e.target.value === 'name' ? '' : e.target.value })}>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 // "Saved caterers" and "Compare" lists are kept in this browser (no account needed).
-const KEYS = { saved: 'caterhub:saved', compare: 'caterhub:compare' };
+const KEYS = { saved: 'caterhub:saved', compare: 'caterhub:compare', pkgcompare: 'caterhub:pkgcompare' };
 export const COMPARE_MAX = 3;
 const read = (k) => {
   try {
@@ -35,7 +35,7 @@ export function useList(k) {
       write(k, cur.filter((x) => x !== id));
       return true;
     }
-    if (k === 'compare' && cur.length >= COMPARE_MAX) return false;
+    if ((k === 'compare' || k === 'pkgcompare') && cur.length >= COMPARE_MAX) return false;
     write(k, [...cur, id]);
     return true;
   };

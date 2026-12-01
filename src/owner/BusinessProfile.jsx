@@ -299,12 +299,18 @@ export function ProfileTab() {
                 <button className="btn block" onClick={save('Published')}>
                   Save changes
                 </button>
-                <p style={{ margin: '14px 0 6px' }}>
-                  <button className="lnk small" onClick={save('Deactivated')}>
-                    Deactivate profile
-                  </button>
-                </p>
-                <p className="tiny mut" style={{ margin: 0 }}>
+                <button
+                  type="button"
+                  className="btn out danger block"
+                  style={{ marginTop: 12 }}
+                  onClick={(e) =>
+                    window.confirm('Deactivate your profile? It and your packages will be hidden from customers until you reactivate.') &&
+                    save('Deactivated')(e)
+                  }
+                >
+                  Deactivate profile
+                </button>
+                <p className="tiny mut" style={{ margin: '10px 0 0' }}>
                   Deactivating hides your profile and packages. Existing records stay private and available to you.
                 </p>
               </>

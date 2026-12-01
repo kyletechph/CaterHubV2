@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../shared/AuthContext';
-import { Arrow } from '../shared/Icons';
-import { Empty, gate, guestsLabel, isFixed, ok, peso, totalFor, useLoad } from '../shared/lib';
+import { Arrow, Swap } from '../shared/Icons';
+import { Empty, gate, guestsLabel, isFixed, msg, ok, peso, totalFor, useLoad } from '../shared/lib';
+import { COMPARE_MAX, useList } from '../shared/saved';
 import { sb } from '../shared/supabase';
 export function Pkg() {
   const { id } = useParams(),
     { me } = useAuth();
   const [sp] = useSearchParams();
   const [n, setN] = useState(parseInt(sp.get('guests')) || 100);
+  const [pcmp, togglePcmp] = useList('pkgcompare');
   const s = useLoad(
     async () =>
       ok(
@@ -127,6 +129,26 @@ export function Pkg() {
             <Link className="btn block" to={inquire}>
               Inquire about this package <Arrow />
             </Link>
+            <button
+              type="button"
+              className="btn out block"
+              style={{ marginTop: 12 }}
+              aria-pressed={pcmp.includes(p.package_id)}
+              onClick={() => !togglePcmp(p.package_id) && msg(`You can compare up to ${COMPARE_MAX} packages. Remove one first.`, 1)}
+            >
+              <Swap /> {pcmp.includes(p.package_id) ? 'Selected to compare' : 'Compare this package'}
+            </button>
+            {pcmp.length > 0 && (
+              <div className="pkg-fab">
+                <span>
+                  <span className="num">{pcmp.length}</span>
+                  {pcmp.length} package{pcmp.length === 1 ? '' : 's'} selected
+                </span>
+                <Link className="btn sm" to="/compare/packages">
+                  Compare packages <Arrow />
+                </Link>
+              </div>
+            )}
             <b className="small" style={{ display: 'block', margin: '22px 0 6px' }}>
               Have a different menu in mind?
             </b>

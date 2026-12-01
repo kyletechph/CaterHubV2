@@ -440,6 +440,7 @@ button.tag { cursor: pointer; }
 .cd { min-width: 0; overflow: hidden; min-height: 78px; border: 0; border-radius: 10px; background: var(--sage); padding: 10px 10px 8px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; position: relative; font-size: 15px; font-weight: 600; color: var(--ink); }
 .cd small { font-size: 10.5px; font-weight: 400; color: var(--mut); }
 .cd small.inq { color: var(--amber-ink); font-weight: 600; }
+.cd small.note { color: var(--ink); font-weight: 500; font-style: italic; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
 .cd.Unavailable { background: var(--grey); }
 .cd.Reserved { background: var(--rust-t); color: var(--rust); }
 .cd.Reserved small { color: var(--rust); }
@@ -693,3 +694,17 @@ input[type='date']::-webkit-calendar-picker-indicator { position: absolute; inse
   .card h3.sec-h { flex-wrap: wrap; }
   .mbody { padding: 20px 16px 96px; } /* extra room so the phone browser bar never covers content */
 }
+/* package cards: Inquire link on the left, Compare button on the right */
+.pcard .pgo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pcard .pgo .pkg-cmp { padding: 6px 12px; }
+/* home search bar: the type-or-pick fields match the other borderless fields */
+.search .combo input { width: 100%; padding-right: 26px; }
+.search .combo-btn { width: 26px; }
+.search .combo-list { left: -8px; right: -8px; }
+/* floating "Compare packages" button, always visible once packages are selected */
+.pkg-fab { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 16px; background: #fff; border: 1px solid #efd4c6; border-radius: 99px; padding: 8px 8px 8px 18px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 28px rgba(31, 45, 56, 0.22); white-space: nowrap; }
+.pkg-fab .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--rust); color: #fff; font-size: 12px; margin-right: 10px; }
+.pkg-fab .btn { border-radius: 99px; }
+/* clear, outlined red button for deactivating the owner profile */
+.btn.danger { color: #b3261e; border-color: #e2b4b0; }
+.btn.danger:hover { background: #fbeceb; border-color: #b3261e; color: #8f1d17; }

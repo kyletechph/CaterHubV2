@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { carry } from './CatererList';
 import { AvailCalendar, BLOCKED, useAvail } from '../shared/AvailCalendar';
 import { copyLink, mapUrl } from './mapLinks';
-import { Arrow, Bookmark } from '../shared/Icons';
+import { Arrow, Bookmark, Swap } from '../shared/Icons';
 import { Empty, gate, guestsLabel, longDate, msg, ok, peso, priceLabel, useLoad } from '../shared/lib';
 import { useAuth } from '../shared/AuthContext';
 import { COMPARE_MAX, useList } from '../shared/saved';
@@ -40,6 +40,7 @@ export function Profile() {
   const { me } = useAuth();
   const q = Object.fromEntries(sp);
   const [cmp, toggleCmp] = useList('compare');
+  const [pcmp, togglePcmp] = useList('pkgcompare');
   const [tab, setTab] = useState('overview');
   const [date, setDate] = useState(q.date || '');
   const s = useLoad(
@@ -187,6 +188,14 @@ export function Profile() {
                           <Link className="lnk" to={'/inquire/' + c.caterer_id + '?pkg=' + p.package_id}>
                             Inquire →
                           </Link>
+                          <button
+                            type="button"
+                            className={'cc-btn pkg-cmp' + (pcmp.includes(p.package_id) ? ' on' : '')}
+                            aria-pressed={pcmp.includes(p.package_id)}
+                            onClick={() => !togglePcmp(p.package_id) && msg(`You can compare up to ${COMPARE_MAX} packages. Remove one first.`, 1)}
+                          >
+                            <Swap /> {pcmp.includes(p.package_id) ? 'Selected' : 'Compare'}
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -195,6 +204,17 @@ export function Profile() {
                 </div>
               ) : null;
             })
+          )}
+          {pcmp.length > 0 && (
+            <div className="pkg-fab">
+              <span>
+                <span className="num">{pcmp.length}</span>
+                {pcmp.length} package{pcmp.length === 1 ? '' : 's'} selected
+              </span>
+              <Link className="btn sm" to="/compare/packages">
+                Compare packages <Arrow />
+              </Link>
+            </div>
           )}
         </div>
         <div className="side-col">
