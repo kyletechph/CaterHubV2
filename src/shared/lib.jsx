@@ -32,9 +32,9 @@ export const fromLabel = (c) => {
 };
 export const COVERS = ['/images/cover-1.jpg', '/images/cover-2.jpg', '/images/cover-3.jpg'];
 // the cover of a caterer: the business logo, else a package photo, else a sample cover
-// the picture used outside the profile: the owner's cover photo, else the logo, else a sample photo
+// the picture used outside the profile: the owner's cover photo, else the logo, else nothing
 export const coverOf = (c, i = 0) => ({
-  src: c.cover_image || c.logo || COVERS[i % COVERS.length],
+  src: c.cover_image || c.logo || null, // no sample photo: a caterer without a picture shows a plain placeholder
   isLogo: !c.cover_image && !!c.logo,
 });
 export const fmt = (d) =>
@@ -116,3 +116,20 @@ export function useLoad(fn, deps) {
   }, [...deps, n]);
   return { ...s, reload: () => setN((x) => x + 1) };
 }
+// Philippine phone numbers. Mobile: 11 digits starting with 09 (also accepts +63 9xx / 639xx). Landline (business only): 0 + area code + number, 10 digits.
+export const cleanPhone = (v) => {
+  let d = String(v || '').replace(/[\s\-().]/g, '');
+  if (/^\+?63/.test(d)) d = '0' + d.replace(/^\+?63/, '');
+  return d;
+};
+export const phoneError = (v, { landline = false } = {}) => {
+  const d = cleanPhone(v);
+  if (!d) return 'Enter a phone number.';
+  if (/\D/.test(d)) return 'Phone number: use numbers only.';
+  if (/^09\d{9}$/.test(d)) return '';
+  if (landline && /^0[2-8]\d{8}$/.test(d)) return '';
+  if (/^09\d*$/.test(d)) return `Phone number: a mobile number has 11 digits (09xx xxx xxxx). You entered ${d.length}.`;
+  return landline
+    ? 'Phone number: enter a mobile number (09xx xxx xxxx) or a landline with area code.'
+    : 'Phone number: enter a valid mobile number that starts with 09 (09xx xxx xxxx).';
+};

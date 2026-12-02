@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Arrow, Bookmark } from '../shared/Icons';
-import { COVERS, gate, ok, useLoad } from '../shared/lib';
+import { gate, ok, useLoad } from '../shared/lib';
 import { COMPARE_MAX, useList } from '../shared/saved';
 import { sb } from '../shared/supabase';
 import { isVerified } from '../shared/Reviews';
@@ -88,10 +88,11 @@ export function Compare() {
                     </button>
                   </div>
                   <div className="ph">
-                    <img
-                      src={c.cover_image || c.logo || COVERS[i % 3]}
-                      alt=""
-                    />
+                    {c.cover_image || c.logo ? (
+                      <img src={c.cover_image || c.logo} alt="" />
+                    ) : (
+                      <span className="ph-empty">{(c.business_name || '?').trim().charAt(0).toUpperCase()}</span>
+                    )}
                   </div>
                   <h3 className="h3">{c.business_name}</h3>
                   <small>{c.service_areas[0]?.area_name || 'Calbayog City'}</small>

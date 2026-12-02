@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { VerifiedBadge, isVerified } from '../shared/Reviews';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Arrow, Bookmark, Swap } from '../shared/Icons';
-import { COVERS, fromLabel, fromPrice, gate, perGuest, msg, ok, peso, shortDay, useLoad } from '../shared/lib';
+import { fromLabel, fromPrice, gate, perGuest, msg, ok, peso, shortDay, useLoad } from '../shared/lib';
 import { COMPARE_MAX, useList } from '../shared/saved';
 import { sb } from '../shared/supabase';
 import Combobox from '../shared/Combobox.jsx';
@@ -22,7 +22,7 @@ const SORTS = [
 const media = (c, i) => {
   if (c.cover_image) return { src: c.cover_image, badge: c.logo || null, blur: false };
   if (c.logo) return { src: c.logo, badge: c.logo, blur: true };
-  return { src: COVERS[i % COVERS.length], badge: null, blur: false };
+  return { src: null, badge: null, blur: false };
 };
 // budget is stored in the URL as "min-max" (either side may be empty), e.g. "200-500", "-300", "500-"
 export const parseBudget = (v) => {
@@ -199,13 +199,9 @@ export function List() {
       <div className="dir-grid solo" style={{ marginTop: 6 }}>
         <div>
           <div className="results-head">
-            {chips.length > 0 ? (
-              <b>
-                {rows.length} caterer{rows.length === 1 ? '' : 's'} match{rows.length === 1 ? 'es' : ''} your search
-              </b>
-            ) : (
-              <span />
-            )}
+            <b>
+              {rows.length} caterer{rows.length === 1 ? '' : 's'} match{rows.length === 1 ? 'es' : ''} your search
+            </b>
             <label className="small mut">
               Sort:{' '}
               <select value={sort} onChange={(e) => set({ sort: e.target.value === 'name' ? '' : e.target.value })}>
@@ -248,7 +244,7 @@ export function List() {
                 <article className="ccard" key={c.caterer_id}>
                   <div className="cc-media">
                     <div className="cc-clip">
-                      <img className={m.blur ? 'blur' : ''} src={m.src} alt="" />
+                      {m.src ? <img className={m.blur ? 'blur' : ''} src={m.src} alt="" /> : <span className="ph-empty">{(c.business_name || '?').trim().charAt(0).toUpperCase()}</span>}
                     </div>
                     <div className="cc-btns">
                       <button type="button" className={'cc-btn' + (isSaved ? ' on' : '')} aria-pressed={isSaved} onClick={() => toggleSaved(c.caterer_id)}>
