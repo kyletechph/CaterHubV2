@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Password, RolePick, Shell, Submit } from './AuthParts';
 import { useAuth } from '../shared/AuthContext';
-import { msg, run } from '../shared/lib';
+import { cleanPhone, msg, phoneError, run } from '../shared/lib';
 import { sb } from '../shared/supabase';
 import { PRIVACY_VERSION } from '../shared/legal';
 // The account type (customer or caterer owner) is chosen here, once, when the account is created.
@@ -23,13 +23,18 @@ export function Signup() {
             setErr('Please accept the Privacy Notice to create an account.');
             return;
           }
+          const pe = phoneError(f.phone);
+          if (pe) {
+            setErr(pe);
+            return;
+          }
           const { data, error } = await sb.auth.signUp({
             email: f.email.trim(),
             password: f.password,
             options: {
               data: {
                 name: f.name.trim(),
-                phone: f.phone.trim(),
+                phone: cleanPhone(f.phone),
                 role,
                 privacy_consent: { version: PRIVACY_VERSION, accepted_at: new Date().toISOString() },
               },
@@ -72,7 +77,7 @@ export function Signup() {
           <label className="l" htmlFor="phone">
             Contact number *
           </label>
-          <input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="09xx xxx xxxx" required />
+          <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="09xx xxx xxxx" maxLength={16} required />
         </div>
         <Password
           label="Password *"

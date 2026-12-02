@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../shared/AuthContext';
 import { AvailCalendar, BLOCKED, useAvail } from '../shared/AvailCalendar';
 import { Arrow } from '../shared/Icons';
-import { Empty, gate, guestsLabel, isFixed, msg, ok, peso, priceLabel, shortDay, today, totalFor, useLoad } from '../shared/lib';
+import { Empty, gate, guestsLabel, isFixed, cleanPhone, msg, ok, peso, phoneError, priceLabel, shortDay, today, totalFor, useLoad } from '../shared/lib';
 import { sb } from '../shared/supabase';
 import Combobox from '../shared/Combobox.jsx';
 export function Inquire() {
@@ -55,6 +55,8 @@ export function Inquire() {
     if (!f.location.trim()) list.push('Event location: enter your event venue.');
     if (!(n >= 1)) list.push('Guests: enter a positive whole number.');
     else if (p && (n < p.min_guests || n > p.max_guests)) list.push(`Guests: this package fits ${p.min_guests}–${p.max_guests} guests.`);
+    const pe = phoneError(f.contact_phone);
+    if (pe) list.push(pe);
     setErrs(list);
     if (list.length) return;
     setBusy(true);
@@ -69,7 +71,7 @@ export function Inquire() {
         event_type: evType,
         location: f.location.trim(),
         guests: n,
-        contact_phone: f.contact_phone.trim(),
+        contact_phone: cleanPhone(f.contact_phone),
         budget: f.budget.trim(),
         message: f.message.trim(),
       };
@@ -135,7 +137,7 @@ export function Inquire() {
             </div>
             <div className="field">
               <label className="l">Contact number *</label>
-              <input type="tel" name="contact_phone" placeholder="09xx xxx xxxx" required defaultValue="" />
+              <input type="tel" inputMode="tel" name="contact_phone" placeholder="09xx xxx xxxx" maxLength={16} required defaultValue="" />
             </div>
             <div className="field full">
               <label className="l">Package or custom inquiry *</label>

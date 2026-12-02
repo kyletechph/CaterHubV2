@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useOwner } from './OwnerLayout';
 import { useAuth } from '../shared/AuthContext';
 import { Link } from 'react-router-dom';
-import { run, msg, upload } from '../shared/lib';
+import { cleanPhone, phoneError, run, msg, upload } from '../shared/lib';
 import { sb } from '../shared/supabase';
 import { VerificationCard } from './Verification';
 const split = (t) => [...new Set(t.split(',').map((a) => a.trim()).filter(Boolean))];
@@ -89,6 +89,11 @@ export function ProfileTab() {
         setErr(m);
         throw new Error(m);
       }
+      const pe = phoneError(v.contact_number, { landline: true });
+      if (pe) {
+        setErr(pe);
+        throw new Error(pe);
+      }
       if (+v.min_guests > +v.max_guests) throw new Error('Min guests cannot exceed max guests.');
       const link = v.map_link.trim();
       if (link && !/^https?:\/\//i.test(link)) throw new Error('Map link must start with http:// or https://');
@@ -96,7 +101,7 @@ export function ProfileTab() {
       const row = {
         business_name: v.business_name.trim(),
         tagline: v.tagline.trim() || null,
-        contact_number: v.contact_number.trim(),
+        contact_number: cleanPhone(v.contact_number),
         email: v.email.trim() || null,
         address: v.address.trim() || null,
         map_link: link || null,
@@ -184,7 +189,12 @@ export function ProfileTab() {
             <div className="fgrid">
               <div className="field">
                 <label className="l">Business contact number *</label>
-                <input value={v.contact_number} onChange={set('contact_number')} />
+                <input type="tel" inputMode="tel" maxLength={16} placeholder="09xx xxx xxxx" value={v.contact_number} onChange={set('contact_number')} />
+                {v.contact_number.trim() && phoneError(v.contact_number, { landline: true }) && (
+                  <small className="mut" style={{ color: '#b3261e' }}>
+                    {phoneError(v.contact_number, { landline: true })}
+                  </small>
+                )}
               </div>
               <div className="field">
                 <label className="l">Business email</label>
@@ -299,18 +309,12 @@ export function ProfileTab() {
                 <button className="btn block" onClick={save('Published')}>
                   Save changes
                 </button>
-                <button
-                  type="button"
-                  className="btn out danger block"
-                  style={{ marginTop: 12 }}
-                  onClick={(e) =>
-                    window.confirm('Deactivate your profile? It and your packages will be hidden from customers until you reactivate.') &&
-                    save('Deactivated')(e)
-                  }
-                >
-                  Deactivate profile
-                </button>
-                <p className="tiny mut" style={{ margin: '10px 0 0' }}>
+                <p style={{ margin: '14px 0 6px' }}>
+                  <button className="lnk small" onClick={save('Deactivated')}>
+                    Deactivate profile
+                  </button>
+                </p>
+                <p className="tiny mut" style={{ margin: 0 }}>
                   Deactivating hides your profile and packages. Existing records stay private and available to you.
                 </p>
               </>
