@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Arrow, Up } from '../shared/Icons';
 import { coverOf, fromLabel, gate, ok, peso, useLoad } from '../shared/lib';
 import { sb } from '../shared/supabase';
-import Combobox from '../shared/Combobox.jsx';
 import { joinBudget } from './CatererList';
 const STEPS = [
   ['01', 'Find your caterer', 'Filter by location, budget, event type, and guest count.'],
@@ -69,19 +68,24 @@ export function Home() {
           </div>
         </section>
         <form className="search" onSubmit={find}>
-          <div className="sf">
+          <label className="sf">
             <span>Location</span>
-            <Combobox
-              name="area"
-              key={areas.join()}
-              options={areas}
-              placeholder="Type a location, e.g. Calbayog City"
-            />
-          </div>
-          <div className="sf">
+            <select name="area" key={areas.join()} defaultValue={areas.includes('Calbayog City') ? 'Calbayog City' : ''}>
+              <option value="">Any location</option>
+              {areas.map((a) => (
+                <option key={a}>{a}</option>
+              ))}
+            </select>
+          </label>
+          <label className="sf">
             <span>Event type</span>
-            <Combobox name="event" key={events.join()} options={events} placeholder="Type or pick an event" />
-          </div>
+            <select name="event" defaultValue="">
+              <option value="">Choose an occasion</option>
+              {events.map((e) => (
+                <option key={e}>{e}</option>
+              ))}
+            </select>
+          </label>
           <label className="sf">
             <span>Budget per guest</span>
             <input type="number" name="budget_max" min="0" step="any" placeholder="Type your budget, e.g. 300" aria-label="Budget per guest" />
@@ -121,7 +125,11 @@ export function Home() {
                 return (
                   <Link className="cv" to={'/caterer/' + c.caterer_id} key={c.caterer_id}>
                     <div className="ph">
-                      <img src={cv.src} alt="" style={cv.isLogo ? { objectFit: 'contain', background: '#fff' } : null} />
+                      {cv.src ? (
+                        <img src={cv.src} alt="" style={cv.isLogo ? { objectFit: 'contain', background: '#fff' } : null} />
+                      ) : (
+                        <span className="ph-empty">{(c.business_name || '?').trim().charAt(0).toUpperCase()}</span>
+                      )}
                     </div>
                     <h3>{c.business_name}</h3>
                     <div className="meta">

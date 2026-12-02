@@ -45,7 +45,7 @@ export function Saved() {
             return (
               <article className="cat" key={c.caterer_id}>
                 <div className={'ph' + (cv.isLogo ? ' logo' : '')}>
-                  <img src={cv.src} alt="" />
+                  {cv.src ? <img src={cv.src} alt="" /> : <span className="ph-empty">{(c.business_name || '?').trim().charAt(0).toUpperCase()}</span>}
                   <div className="cat-actions">
                     <button type="button" className="tog on" onClick={() => toggleSaved(c.caterer_id)}>
                       <Bookmark on /> Saved
