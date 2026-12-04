@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Arrow, Up } from '../shared/Icons';
 import { coverOf, fromLabel, gate, ok, peso, useLoad } from '../shared/lib';
 import { sb } from '../shared/supabase';
+import Combobox from '../shared/Combobox.jsx';
 import { joinBudget } from './CatererList';
 const STEPS = [
   ['01', 'Find your caterer', 'Filter by location, budget, event type, and guest count.'],
@@ -17,7 +18,7 @@ export function Home() {
       ok(
         await sb
           .from('caterer_profiles')
-          .select('*,service_areas(area_name),catering_packages(price,is_active,package_photos(image_url))')
+          .select('caterer_id,business_name,cover_image,logo,event_types,service_areas(area_name),catering_packages(price,price_type,is_active)')
           .eq('status', 'Published')
           .order('business_name'),
       ),
@@ -70,21 +71,17 @@ export function Home() {
         <form className="search" onSubmit={find}>
           <label className="sf">
             <span>Location</span>
-            <select name="area" key={areas.join()} defaultValue={areas.includes('Calbayog City') ? 'Calbayog City' : ''}>
-              <option value="">Any location</option>
-              {areas.map((a) => (
-                <option key={a}>{a}</option>
-              ))}
-            </select>
+            <Combobox
+              name="area"
+              key={areas.join()}
+              options={areas}
+              defaultValue={areas.includes('Calbayog City') ? 'Calbayog City' : ''}
+              placeholder="Any location"
+            />
           </label>
           <label className="sf">
             <span>Event type</span>
-            <select name="event" defaultValue="">
-              <option value="">Choose an occasion</option>
-              {events.map((e) => (
-                <option key={e}>{e}</option>
-              ))}
-            </select>
+            <Combobox name="event" options={events} defaultValue="" placeholder="Choose an occasion" />
           </label>
           <label className="sf">
             <span>Budget per guest</span>

@@ -4,7 +4,7 @@ import { TABS } from './constants';
 import { useAuth } from '../shared/AuthContext';
 import { Brand } from '../shared/Header';
 import { Up } from '../shared/Icons';
-import { Badge, gate, ok, useLoad } from '../shared/lib';
+import { Badge, gate, ok, useLoad, useUnreadNotes } from '../shared/lib';
 import { sb } from '../shared/supabase';
 export const useOwner = () => useOutletContext();
 const GREET = () => {
@@ -20,7 +20,7 @@ export default function Owner() {
       ok(await sb.from('caterer_profiles').select('*,service_areas(area_name)').eq('user_id', me.id).maybeSingle()),
     [me.id],
   );
-  const [unread, setUnread] = useState(0),
+  const unread = useUnreadNotes(me.id, loc.pathname),
     [menu, setMenu] = useState(false);
   // phone menu: close when the page changes, lock page scrolling while open, close with Esc
   useEffect(() => setMenu(false), [loc.pathname]);
@@ -33,18 +33,6 @@ export default function Owner() {
       window.removeEventListener('keydown', esc);
     };
   }, [menu]);
-  useEffect(() => {
-    const load = () =>
-      sb
-        .from('notifications')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', me.id)
-        .eq('is_read', false)
-        .then((r) => setUnread(r.count || 0));
-    load();
-    window.addEventListener('caterhub:notes', load);
-    return () => window.removeEventListener('caterhub:notes', load);
-  }, [me.id, loc.pathname]);
   const g = gate(s);
   if (g) return g;
   const c = s.data,

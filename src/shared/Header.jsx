@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
-import { sb } from './supabase';
+import { useUnreadNotes } from './lib';
 export const Brand = ({ to = '/' }) => (
   <Link className="brand" to={to}>
     <img src="/logo-icon.png" alt="" />
@@ -13,22 +13,9 @@ export const Brand = ({ to = '/' }) => (
 export function Header() {
   const { me, logout } = useAuth();
   const loc = useLocation();
-  const [unread, setUnread] = useState(0);
+  const unread = useUnreadNotes(me?.role === 'Customer' ? me.id : null, loc.pathname);
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [loc.pathname]);
-  useEffect(() => {
-    if (me?.role !== 'Customer') return;
-    const load = () =>
-      sb
-        .from('notifications')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', me.id)
-        .eq('is_read', false)
-        .then((r) => setUnread(r.count || 0));
-    load();
-    window.addEventListener('caterhub:notes', load);
-    return () => window.removeEventListener('caterhub:notes', load);
-  }, [me, loc.pathname]);
   const on = ({ isActive }) => (isActive ? 'on' : '');
   return (
     <header className="nav" id="top">

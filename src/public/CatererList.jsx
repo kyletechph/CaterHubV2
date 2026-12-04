@@ -68,8 +68,7 @@ export function List() {
   const [sp, setSp] = useSearchParams();
   const nav = useNavigate();
   const wide = () => window.matchMedia('(min-width: 721px)').matches,
-    [open, setOpen] = useState(wide),
-    [loc, setLoc] = useState(''); // location search is kept only on this screen, not in the URL
+    [open, setOpen] = useState(wide);
   const q = Object.fromEntries(sp);
   const [saved, toggleSaved] = useList('saved');
   const [cmp, toggleCmp] = useList('compare');
@@ -100,10 +99,10 @@ export function List() {
     blocked = new Set(bl.data || []);
   const areas = [...new Map(all.flatMap((c) => c.service_areas.map((a) => a.area_name.trim().replace(/\s+/g, ' '))).map((n) => [n.toLowerCase(), n])).values()].sort();
   const events = [...new Set(all.flatMap((c) => c.event_types))].sort();
-  const activeFilters = ['event', 'budget', 'guests', 'date'].filter((k) => q[k]).length + (loc ? 1 : 0);
+  const activeFilters = ['area', 'event', 'budget', 'guests', 'date'].filter((k) => q[k]).length;
   const sort = q.sort || 'name';
   const rows = all
-    .filter((c) => matches(c, { ...q, area: loc }, blocked))
+    .filter((c) => matches(c, q, blocked))
     .sort((x, y) =>
       sort === 'name'
         ? x.business_name.localeCompare(y.business_name)
@@ -118,9 +117,8 @@ export function List() {
     e.preventDefault();
     const f = new FormData(e.target);
     const n = {};
-    ['event', 'guests', 'date'].forEach((k) => (n[k] = String(f.get(k) || '').trim()));
+    ['area', 'event', 'guests', 'date'].forEach((k) => (n[k] = String(f.get(k) || '').trim()));
     n.budget = joinBudget(f.get('budget_min'), f.get('budget_max'));
-    setLoc(String(f.get('area') || '').trim());
     if (q.name) n.name = q.name;
     if (q.sort) n.sort = q.sort;
     Object.keys(n).forEach((k) => !n[k] && delete n[k]);
@@ -129,7 +127,7 @@ export function List() {
   };
   const chips = [
     q.name && ['name', `"${q.name}"`],
-    loc && ['area', loc],
+    q.area && ['area', q.area],
     q.event && ['event', q.event],
     q.guests && ['guests', `${q.guests} guests`],
     q.budget && ['budget', budgetLabel(q.budget)],
@@ -170,7 +168,7 @@ export function List() {
         <form className="filters bar" onSubmit={apply} key={sp.toString()} style={{ marginTop: 16 }}>
           <div className="field">
             <label className="l">Location</label>
-            <Combobox name="area" options={areas} defaultValue={loc} placeholder="Any location" />
+            <Combobox name="area" options={areas} defaultValue={q.area || ''} placeholder="Any location" />
           </div>
           <div className="field">
             <label className="l">Event type</label>
@@ -190,7 +188,7 @@ export function List() {
           </div>
           <div className="filters-actions">
             <button className="btn">Apply filters</button>
-            <button type="button" className="btn out" onClick={() => (setLoc(''), !wide() && setOpen(false), nav('/caterers'))}>
+            <button type="button" className="btn out" onClick={() => (!wide() && setOpen(false), nav('/caterers'))}>
               Reset
             </button>
           </div>
@@ -216,7 +214,7 @@ export function List() {
           {chips.length > 0 && (
             <div className="chips" style={{ marginBottom: 18 }}>
               {chips.map(([k, l]) => (
-                <button key={k} type="button" className="tag" onClick={() => (k === 'area' ? setLoc('') : set({ [k]: '' }))}>
+                <button key={k} type="button" className="tag" onClick={() => set({ [k]: '' })}>
                   {l} <span aria-hidden>×</span>
                 </button>
               ))}
@@ -226,7 +224,7 @@ export function List() {
             <div className="empty-state">
               <h3>No caterers found</h3>
               <p>Try a wider budget, fewer guests, a different event type, or a different business name.</p>
-              <button className="btn" onClick={() => (setLoc(''), nav('/caterers'))}>
+              <button className="btn" onClick={() => nav('/caterers')}>
                 Reset filters
               </button>
             </div>

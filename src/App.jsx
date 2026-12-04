@@ -1,35 +1,39 @@
+import { Suspense, lazy } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, Guard } from './shared/AuthContext';
 import { configured } from './shared/supabase';
-import { Empty } from './shared/lib';
+import { Empty, Loading } from './shared/lib';
 import { Footer, Header } from './shared/Header';
 import Lightbox from './shared/Lightbox';
 import { Home } from './public/Home';
-import { List } from './public/CatererList';
-import { Profile } from './public/CatererProfile';
-import { Gallery } from './public/CatererGallery';
-import { Pkg } from './public/PackageDetail';
-import { Compare } from './public/Compare';
-import { PackageCompare } from './public/PackageCompare';
-import { Saved } from './public/Saved';
-import { Signup } from './auth/Signup';
-import { Login } from './auth/Login';
-import { ResetPassword } from './auth/ResetPassword';
-import { Privacy } from './public/Privacy';
-import { Inquire } from './customer/SendInquiry';
-import { Sent } from './customer/InquirySent';
-import { My } from './customer/MyInquiries';
-import { InquiryDetail } from './customer/InquiryDetail';
-import { Notes } from './customer/Notifications';
-import Owner from './owner/OwnerLayout';
-import { Overview } from './owner/Dashboard';
-import { OwnerInquiries } from './owner/Inquiries';
-import { RespondInquiry } from './owner/RespondInquiry';
-import { Availability } from './owner/Availability';
-import { Packages } from './owner/Packages';
-import { PackageEditor } from './owner/PackageEditor';
-import { ProfileTab } from './owner/BusinessProfile';
-import { OwnerNotes } from './owner/OwnerNotifications';
+
+const page = (loader, name) => lazy(() => loader().then((m) => ({ default: name ? m[name] : m.default })));
+
+const List = page(() => import('./public/CatererList'), 'List');
+const Profile = page(() => import('./public/CatererProfile'), 'Profile');
+const Gallery = page(() => import('./public/CatererGallery'), 'Gallery');
+const Pkg = page(() => import('./public/PackageDetail'), 'Pkg');
+const Compare = page(() => import('./public/Compare'), 'Compare');
+const PackageCompare = page(() => import('./public/PackageCompare'), 'PackageCompare');
+const Saved = page(() => import('./public/Saved'), 'Saved');
+const Signup = page(() => import('./auth/Signup'), 'Signup');
+const Login = page(() => import('./auth/Login'), 'Login');
+const ResetPassword = page(() => import('./auth/ResetPassword'), 'ResetPassword');
+const Privacy = page(() => import('./public/Privacy'), 'Privacy');
+const Inquire = page(() => import('./customer/SendInquiry'), 'Inquire');
+const Sent = page(() => import('./customer/InquirySent'), 'Sent');
+const My = page(() => import('./customer/MyInquiries'), 'My');
+const InquiryDetail = page(() => import('./customer/InquiryDetail'), 'InquiryDetail');
+const Notes = page(() => import('./customer/Notifications'), 'Notes');
+const Owner = page(() => import('./owner/OwnerLayout'));
+const Overview = page(() => import('./owner/Dashboard'), 'Overview');
+const OwnerInquiries = page(() => import('./owner/Inquiries'), 'OwnerInquiries');
+const RespondInquiry = page(() => import('./owner/RespondInquiry'), 'RespondInquiry');
+const Availability = page(() => import('./owner/Availability'), 'Availability');
+const Packages = page(() => import('./owner/Packages'), 'Packages');
+const PackageEditor = page(() => import('./owner/PackageEditor'), 'PackageEditor');
+const ProfileTab = page(() => import('./owner/BusinessProfile'), 'ProfileTab');
+const OwnerNotes = page(() => import('./owner/OwnerNotifications'), 'OwnerNotes');
 const NotFound = () => (
   <Empty>
     <h3 className="h3">Page not found</h3>
@@ -53,7 +57,8 @@ export default function App() {
     <AuthProvider>
       <Lightbox />
       {!workspace && <Header />}
-      <Routes>
+      <Suspense fallback={<Loading />}>
+        <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/caterers" element={<List />} />
         <Route path="/caterer/:id" element={<Profile />} />
@@ -90,6 +95,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
       {!workspace && <Footer />}
     </AuthProvider>
   );
