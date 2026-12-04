@@ -116,6 +116,39 @@ export function useLoad(fn, deps) {
   }, [...deps, n]);
   return { ...s, reload: () => setN((x) => x + 1) };
 }
+export function useUnreadNotes(userId, trigger) {
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!userId) {
+      setUnread(0);
+      return;
+    }
+    let live = true;
+    const load = () =>
+      sb
+        .from('notifications')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', userId)
+        .eq('is_read', false)
+        .then((r) => live && setUnread(r.count || 0));
+    load();
+    window.addEventListener('caterhub:notes', load);
+    const ch = sb
+      .channel(`notifications:${userId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
+        load,
+      )
+      .subscribe();
+    return () => {
+      live = false;
+      window.removeEventListener('caterhub:notes', load);
+      sb.removeChannel(ch);
+    };
+  }, [userId, trigger]);
+  return unread;
+}
 // Philippine phone numbers. Mobile: 11 digits starting with 09 (also accepts +63 9xx / 639xx). Landline (business only): 0 + area code + number, 10 digits.
 export const cleanPhone = (v) => {
   let d = String(v || '').replace(/[\s\-().]/g, '');

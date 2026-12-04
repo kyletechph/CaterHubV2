@@ -27,6 +27,17 @@ export function AuthProvider({ children }) {
   }, []);
   useEffect(() => {
     refresh().catch(() => setReady(true));
+    const {
+      data: { subscription },
+    } = sb.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setMe(null);
+        setReady(true);
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        refresh().catch(() => {});
+      }
+    });
+    return () => subscription.unsubscribe();
   }, [refresh]);
   const logout = async () => {
     await sb.auth.signOut();
