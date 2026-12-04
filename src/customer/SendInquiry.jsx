@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../shared/AuthContext';
 import { AvailCalendar, BLOCKED, useAvail } from '../shared/AvailCalendar';
 import { Arrow } from '../shared/Icons';
-import { Empty, gate, guestsLabel, isFixed, cleanPhone, msg, ok, peso, phoneError, priceLabel, shortDay, today, totalFor, useLoad } from '../shared/lib';
+import { Empty, formatTimeRange, gate, guestsLabel, isFixed, cleanPhone, msg, ok, peso, phoneError, priceLabel, shortDay, today, totalFor, useLoad } from '../shared/lib';
 import { sb } from '../shared/supabase';
 import Combobox from '../shared/Combobox.jsx';
 export function Inquire() {
@@ -191,7 +191,12 @@ export function Inquire() {
             {date && (
               <div className={'okbox' + (taken ? ' bad' : '')} style={{ marginTop: 18 }}>
                 <b style={{ display: 'block' }}>
-                  {shortDay(date)}: {taken ? st : 'Available for inquiry'}
+                  {shortDay(date)}:{' '}
+                  {taken
+                    ? st
+                    : av.data?.times?.[date]
+                      ? `Available (${formatTimeRange(av.data.times[date])})`
+                      : 'Available for inquiry'}
                 </b>
                 {taken ? 'Please choose another date.' : 'Your date is not reserved yet.'}
               </div>

@@ -442,6 +442,7 @@ button.tag { cursor: pointer; }
 .cd { min-width: 0; overflow: hidden; min-height: 78px; border: 0; border-radius: 10px; background: var(--sage); padding: 10px 10px 8px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; position: relative; font-size: 15px; font-weight: 600; color: var(--ink); }
 .cd small { font-size: 10.5px; font-weight: 400; color: var(--mut); }
 .cd small.inq { color: var(--amber-ink); font-weight: 600; }
+.cd small.time { color: var(--sage-ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cd.Unavailable { background: var(--grey); }
 .cd.Reserved { background: var(--rust-t); color: var(--rust); }
 .cd.Reserved small { color: var(--rust); }

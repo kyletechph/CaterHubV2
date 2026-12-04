@@ -4,7 +4,7 @@ import { carry } from './CatererList';
 import { AvailCalendar, BLOCKED, useAvail } from '../shared/AvailCalendar';
 import { copyLink, mapUrl } from './mapLinks';
 import { Arrow, Bookmark, Swap } from '../shared/Icons';
-import { Empty, gate, guestsLabel, longDate, msg, ok, peso, priceLabel, useLoad } from '../shared/lib';
+import { Empty, formatTimeRange, gate, guestsLabel, longDate, msg, ok, peso, priceLabel, useLoad } from '../shared/lib';
 import { useAuth } from '../shared/AuthContext';
 import { COMPARE_MAX, useList } from '../shared/saved';
 import { sb } from '../shared/supabase';
@@ -256,6 +256,12 @@ export function Profile() {
             <div>
               {c.min_guests}–{c.max_guests} guests
             </div>
+            {c.available_hours && (
+              <>
+                <div className="kv-l">Available hours</div>
+                <div>{formatTimeRange(c.available_hours)}</div>
+              </>
+            )}
           </aside>
           <div className="card calcard mini" id="availability" style={{ scrollMarginTop: 90 }}>
             <h4 style={{ fontSize: 20, fontWeight: 500, marginBottom: 14 }}>Availability</h4>
@@ -264,7 +270,12 @@ export function Profile() {
               {date ? (
                 <>
                   <p className="small" style={{ margin: 0, fontWeight: 600, color: taken ? 'var(--rust)' : 'var(--sage-ink)' }}>
-                    {longDate(date)} · {taken ? st : 'Available for inquiry'}
+                    {longDate(date)} ·{' '}
+                    {taken
+                      ? st
+                      : av.data?.times?.[date]
+                        ? `Available (${formatTimeRange(av.data.times[date])})`
+                        : 'Available for inquiry'}
                   </p>
                   {taken ? (
                     <p className="tiny mut" style={{ margin: '6px 0 0' }}>Discuss an alternative date directly with the caterer.</p>

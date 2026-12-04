@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useOwner } from './OwnerLayout';
 import { useAuth } from '../shared/AuthContext';
 import { Link } from 'react-router-dom';
-import { cleanPhone, phoneError, run, msg, upload } from '../shared/lib';
+import { cleanPhone, joinTimeRange, parseTimeRange, phoneError, run, msg, upload } from '../shared/lib';
 import { sb } from '../shared/supabase';
 import { VerificationCard } from './Verification';
 const split = (t) => [...new Set(t.split(',').map((a) => a.trim()).filter(Boolean))];
@@ -25,6 +25,7 @@ export function ProfileTab() {
         setKnown([...seen.values()].sort());
       });
   }, []);
+  const [initFrom, initTo] = parseTimeRange(x.available_hours);
   const [v, setV] = useState({
     business_name: x.business_name || '',
     tagline: x.tagline || '',
@@ -33,6 +34,8 @@ export function ProfileTab() {
     email: x.email || '',
     address: x.address || '',
     map_link: x.map_link || '',
+    time_from: initFrom,
+    time_to: initTo,
     areas: (x.service_areas || []).map((a) => a.area_name).join(', '),
     note: x.note || '',
     min_guests: x.min_guests ?? '',
@@ -95,9 +98,11 @@ export function ProfileTab() {
         throw new Error(pe);
       }
       if (+v.min_guests > +v.max_guests) throw new Error('Min guests cannot exceed max guests.');
+      if (v.time_from && v.time_to && v.time_from >= v.time_to) throw new Error('Available hours: end time must be after start time.');
       const link = v.map_link.trim();
       if (link && !/^https?:\/\//i.test(link)) throw new Error('Map link must start with http:// or https://');
       const types = list.filter((e) => sel.has(e));
+      const hours = joinTimeRange(v.time_from, v.time_to);
       const row = {
         business_name: v.business_name.trim(),
         tagline: v.tagline.trim() || null,
@@ -114,6 +119,7 @@ export function ProfileTab() {
         status: target,
         event_types: types,
       };
+      if (hours !== (x.available_hours || '')) row.available_hours = hours || null;
       // only touched when the owner changes the cover photo, so saving still works before the cover SQL patch is run
       if (coverFile) row.cover_image = await upload(coverFile, me.id);
       else if (dropCover) row.cover_image = null;
@@ -205,9 +211,29 @@ export function ProfileTab() {
               <label className="l">Business address</label>
               <input value={v.address} onChange={set('address')} maxLength={200} placeholder="Street, Barangay, Calbayog City" />
             </div>
-            <div className="field" style={{ marginBottom: 0 }}>
+            <div className="field">
               <label className="l">Map link (optional)</label>
               <input type="url" value={v.map_link} onChange={set('map_link')} maxLength={500} placeholder="Paste your Google Maps link" />
+            </div>
+            <div className="field" style={{ marginBottom: 0 }}>
+              <label className="l">Available hours (optional)</label>
+              <div className="fgrid">
+                <div>
+                  <label className="tiny mut" htmlFor="pf-from">
+                    From
+                  </label>
+                  <input id="pf-from" type="time" value={v.time_from} onChange={set('time_from')} />
+                </div>
+                <div>
+                  <label className="tiny mut" htmlFor="pf-to">
+                    To
+                  </label>
+                  <input id="pf-to" type="time" value={v.time_to} onChange={set('time_to')} />
+                </div>
+              </div>
+              <p className="tiny mut" style={{ marginTop: 6 }}>
+                e.g. 7:00 AM – 8:00 PM. Shown on your public profile.
+              </p>
             </div>
           </div>
           <div className="card">
@@ -309,11 +335,14 @@ export function ProfileTab() {
                 <button className="btn block" onClick={save('Published')}>
                   Save changes
                 </button>
-                <p style={{ margin: '14px 0 6px' }}>
-                  <button className="lnk small" onClick={save('Deactivated')}>
-                    Deactivate profile
-                  </button>
-                </p>
+                <button
+                  type="button"
+                  className="btn out block"
+                  style={{ marginTop: 10, marginBottom: 8, color: 'var(--rust)', borderColor: 'var(--rust)' }}
+                  onClick={save('Deactivated')}
+                >
+                  Deactivate profile
+                </button>
                 <p className="tiny mut" style={{ margin: 0 }}>
                   Deactivating hides your profile and packages. Existing records stay private and available to you.
                 </p>

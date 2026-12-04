@@ -51,6 +51,30 @@ export const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+export const parseTimeRange = (v) => {
+  const [a = '', b = ''] = String(v || '').split('-');
+  return [a.trim(), b.trim()];
+};
+export const joinTimeRange = (from, to) => {
+  const a = String(from || '').trim(),
+    b = String(to || '').trim();
+  return a || b ? `${a}-${b}` : '';
+};
+const fmtTime = (t) => {
+  if (!t || !t.includes(':')) return t;
+  const [h, m] = t.split(':').map(Number);
+  if (isNaN(h) || isNaN(m)) return t;
+  const ap = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return `${h12}:${String(m).padStart(2, '0')} ${ap}`;
+};
+export const formatTimeRange = (v) => {
+  const [a, b] = parseTimeRange(v);
+  if (a && b) return `${fmtTime(a)} – ${fmtTime(b)}`;
+  if (a) return `From ${fmtTime(a)}`;
+  if (b) return `Until ${fmtTime(b)}`;
+  return '';
+};
 export const ok = ({ data, error }) => {
   if (error) throw error;
   return data;

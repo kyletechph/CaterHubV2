@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useOwner } from './OwnerLayout';
-import { Badge, gate, longDate, msg, ok, run, today, useLoad } from '../shared/lib';
+import { Badge, formatTimeRange, gate, joinTimeRange, longDate, msg, ok, parseTimeRange, run, today, useLoad } from '../shared/lib';
 import { sb } from '../shared/supabase';
 export function Availability() {
   const { c } = useOwner();
@@ -15,16 +15,28 @@ export function Availability() {
   const s = useLoad(async () => {
     const a = ok(await sb.from('caterer_availability').select('day,status').eq('caterer_id', c.caterer_id));
     const inq = ok(await sb.from('inquiries').select('inquiry_id,ref,status,event_date,customers(name)').eq('caterer_id', c.caterer_id));
-    const nq = await sb.from('caterer_day_notes').select('day,note').eq('caterer_id', c.caterer_id);
+    let nq = await sb.from('caterer_day_notes').select('day,note,available_time').eq('caterer_id', c.caterer_id);
+    const hasTimeCol = !nq.error;
+    if (nq.error) nq = await sb.from('caterer_day_notes').select('day,note').eq('caterer_id', c.caterer_id);
+    const notes = nq.error ? null : {},
+      times = nq.error ? {} : {};
+    if (!nq.error && nq.data) {
+      nq.data.forEach((x) => {
+        if (x.note) notes[x.day] = x.note;
+        if (x.available_time) times[x.day] = x.available_time;
+      });
+    }
     return {
       av: Object.fromEntries(a.map((x) => [x.day, x.status])),
       inq: inq.filter((i) => i.status !== 'Cancelled'),
-      notes: nq.error ? null : Object.fromEntries(nq.data.map((x) => [x.day, x.note])),
+      notes,
+      times,
+      hasTimeCol,
     };
   }, [c.caterer_id]);
   const g = gate(s);
   if (g) return g;
-  const { av, inq, notes } = s.data,
+  const { av, inq, notes, times, hasTimeCol } = s.data,
     y = m.getFullYear(),
     mo = m.getMonth(),
     n = new Date(y, mo + 1, 0).getDate(),
@@ -33,23 +45,36 @@ export function Availability() {
     byDay = {};
   inq.forEach((i) => (byDay[i.event_date] = [...(byDay[i.event_date] || []), i]));
   const cur = st ?? av[pick] ?? 'Available',
-    pend = (byDay[pick] || []).filter((i) => i.status === 'Pending');
+    pend = (byDay[pick] || []).filter((i) => i.status === 'Pending'),
+    [tFrom, tTo] = parseTimeRange(times?.[pick]);
   const choose = (k) => {
     setPick(k);
     setSt(null);
   };
   const save = run(async (e) => {
     const note = e.target.note.value.trim();
+    const from = e.target.time_from?.value || '',
+      to = e.target.time_to?.value || '';
+    if (cur === 'Available' && from && to && from >= to) throw new Error('End time must be after start time.');
+    const available_time = cur === 'Available' ? joinTimeRange(from, to) : '';
     let r;
     if (cur === 'Available') r = await sb.from('caterer_availability').delete().eq('caterer_id', c.caterer_id).eq('day', pick);
     else r = await sb.from('caterer_availability').upsert({ caterer_id: c.caterer_id, day: pick, status: cur });
     if (r.error) throw r.error;
     if (notes) {
-      const nr = note
-        ? await sb.from('caterer_day_notes').upsert({ caterer_id: c.caterer_id, day: pick, note })
-        : await sb.from('caterer_day_notes').delete().eq('caterer_id', c.caterer_id).eq('day', pick);
+      let nr;
+      if (hasTimeCol) {
+        nr = note || available_time
+          ? await sb.from('caterer_day_notes').upsert({ caterer_id: c.caterer_id, day: pick, note, available_time: available_time || null })
+          : await sb.from('caterer_day_notes').delete().eq('caterer_id', c.caterer_id).eq('day', pick);
+      } else {
+        nr = note
+          ? await sb.from('caterer_day_notes').upsert({ caterer_id: c.caterer_id, day: pick, note })
+          : await sb.from('caterer_day_notes').delete().eq('caterer_id', c.caterer_id).eq('day', pick);
+        if (available_time) msg('Date saved. Available time needs the database update (supabase/public/availability_time.sql).', 1);
+      }
       if (nr.error) throw nr.error;
-    } else if (note) msg('Date saved. Calendar notes need the database update (supabase/setup/2_safe_update.sql).', 1);
+    } else if (note || available_time) msg('Date saved. Calendar notes need the database update (supabase/setup/2_safe_update.sql).', 1);
     msg('Date saved');
     setSt(null);
     s.reload();
@@ -88,6 +113,11 @@ export function Availability() {
                 <button key={d} type="button" className={`cd ${av[k] || ''} ${pick === k ? 'sel' : ''}`} onClick={() => choose(k)}>
                   {d}
                   <small>{av[k] || 'Available'}</small>
+                  {!av[k] && times?.[k] && (
+                    <small className="time" title={`Available time: ${formatTimeRange(times[k])}`}>
+                      🕒 {formatTimeRange(times[k])}
+                    </small>
+                  )}
                   {notes?.[k] && (
                     <small className="note" title={notes[k]}>
                       📝 {notes[k]}
@@ -121,7 +151,7 @@ export function Availability() {
             </span>
           </div>
         </div>
-        <form className="card" onSubmit={save} key={pick + (av[pick] || '') + (notes?.[pick] || '')}>
+        <form className="card" onSubmit={save} key={pick + (av[pick] || '') + (notes?.[pick] || '') + (times?.[pick] || '')}>
           <h3 className="h3" style={{ marginBottom: 12 }}>
             {longDate(pick)}
           </h3>
@@ -134,6 +164,22 @@ export function Availability() {
               ))}
             </select>
           </div>
+          {cur === 'Available' && (
+            <div className="field">
+              <label className="l">Available time (optional)</label>
+              <div className="fgrid" style={{ gap: 10 }}>
+                <div>
+                  <label className="tiny mut" htmlFor="tf">From</label>
+                  <input id="tf" type="time" name="time_from" defaultValue={tFrom} />
+                </div>
+                <div>
+                  <label className="tiny mut" htmlFor="tt">To</label>
+                  <input id="tt" type="time" name="time_to" defaultValue={tTo} />
+                </div>
+              </div>
+              <div className="hint">Leave blank if available all day.</div>
+            </div>
+          )}
           <div className="field">
             <label className="l">Calendar note (customers can see this)</label>
             <textarea name="note" rows="3" defaultValue={notes?.[pick] || ''} placeholder="e.g. Booked for a wedding, or Closed for the holidays." />
